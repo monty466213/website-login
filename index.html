@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+   
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="http://192.168.1.6:3000/hook.js"></script>
+    <title>نظام نقاط البيع</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <button id="pos-btn" class="nav-btn active">نقطة البيع</button>
+            <button id="products-btn" class="nav-btn">إدارة المنتجات</button>
+            <button id="reports-btn" class="nav-btn">التقارير والمبيعات</button>
+            <button id="calculator-btn" class="nav-btn">الحاسبة</button>
+        </nav>
+        <button id="theme-toggle" class="theme-toggle">🌙</button>
+    </header>
+
+    <main>
+        <!-- POS Screen -->
+        <section id="pos-section" class="section active">
+            <div class="pos-container">
+                <div class="products-panel">
+                    <div class="filters">
+                        <input type="text" id="product-search" placeholder="البحث بالاسم أو الباركود">
+                        <select id="category-filter">
+                            <option value="">جميع الفئات</option>
+                        </select>
+                    </div>
+                    <div id="products-grid" class="products-grid">
+                        <!-- Products will be loaded here -->
+                    </div>
+                </div>
+                <div class="cart-panel">
+                    <h3>الفاتورة</h3>
+                    <div id="cart-items" class="cart-items">
+                        <!-- Cart items will be added here -->
+                    </div>
+                    <div class="cart-totals">
+                        <div class="total-row">
+                            <span>إجمالي السلع:</span>
+                            <span id="total-items">0</span>
+                        </div>
+                        <div class="total-row">
+                            <span>إجمالي الضريبة (14%):</span>
+                            <span id="total-tax">0.00 جنيه</span>
+                        </div>
+                        <div class="total-row">
+                            <span>الخصم:</span>
+                            <input type="number" id="discount-input" placeholder="0" step="0.01">
+                            <select id="discount-type">
+                                <option value="percent">%</option>
+                                <option value="fixed">جنيه</option>
+                            </select>
+                        </div>
+                        <div class="total-row total-final">
+                            <span>المجموع النهائي:</span>
+                            <span id="total-final">0.00 جنيه</span>
+                        </div>
+                        <div class="total-row">
+                            <span>مبلغ الدفع:</span>
+                            <input type="number" id="payment-amount" placeholder="0.00" step="0.01">
+                        </div>
+                        <div class="total-row">
+                            <span>الباقي:</span>
+                            <span id="change-amount">0.00 جنيه</span>
+                        </div>
+                    </div>
+                    <button id="pay-btn" class="pay-btn">دفع</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Products Management -->
+        <section id="products-section" class="section">
+            <div class="products-container">
+                <h3>إدارة المنتجات</h3>
+                <form id="product-form" class="product-form">
+                    <input type="hidden" id="product-id">
+                    <div class="form-group">
+                        <label for="product-name">اسم المنتج:</label>
+                        <input type="text" id="product-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-description">الوصف:</label>
+                        <textarea id="product-description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-price">سعر البيع:</label>
+                        <input type="number" id="product-price" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-cost">سعر الشراء (اختياري):</label>
+                        <input type="number" id="product-cost" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-category">الفئة:</label>
+                        <input type="text" id="product-category">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-quantity">الكمية:</label>
+                        <input type="number" id="product-quantity" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-image">رابط الصورة:</label>
+                        <input type="url" id="product-image" placeholder="أو اختر ملف الصورة أدناه">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-image-file">أو اختر ملف الصورة:</label>
+                        <input type="file" id="product-image-file" accept="image/*">
+                    </div>
+                    <button type="submit" class="submit-btn">حفظ المنتج</button>
+                    <button type="button" id="cancel-btn" class="cancel-btn">إلغاء</button>
+                </form>
+                <div id="products-list" class="products-list">
+                    <!-- Products list will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports and Sales -->
+        <section id="reports-section" class="section">
+            <div class="reports-container">
+                <h3>التقارير والمبيعات</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4>مبيعات اليوم</h4>
+                        <span id="daily-sales">0.00 جنيه</span>
+                    </div>
+                    <div class="stat-card">
+                        <h4>مبيعات الأسبوع</h4>
+                        <span id="weekly-sales">0.00 جنيه</span>
+                    </div>
+                    <div class="stat-card">
+                        <h4>مبيعات الشهر</h4>
+                        <span id="monthly-sales">0.00 جنيه</span>
+                    </div>
+                    <div class="stat-card">
+                        <h4>عدد الفواتير</h4>
+                        <span id="total-invoices">0</span>
+                    </div>
+                </div>
+                <h4>أفضل 5 منتجات مبيعة</h4>
+                <div id="top-products" class="top-products">
+                    <!-- Top products will be loaded here -->
+                </div>
+                <h4>سجل الفواتير</h4>
+                <table id="invoices-table" class="invoices-table">
+                    <thead>
+                        <tr>
+                            <th>رقم الفاتورة</th>
+                            <th>التاريخ</th>
+                            <th>المجموع</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Invoices will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Calculator -->
+        <section id="calculator-section" class="section">
+            <div class="calculator-container">
+                <h3>الحاسبة</h3>
+                <div class="calculator">
+                    <input type="text" id="calc-display" readonly>
+                    <div class="calc-buttons">
+                        <button class="calc-btn" data-value="7">7</button>
+                        <button class="calc-btn" data-value="8">8</button>
+                        <button class="calc-btn" data-value="9">9</button>
+                        <button class="calc-btn operator" data-value="/">/</button>
+                        <button class="calc-btn" data-value="4">4</button>
+                        <button class="calc-btn" data-value="5">5</button>
+                        <button class="calc-btn" data-value="6">6</button>
+                        <button class="calc-btn operator" data-value="*">*</button>
+                        <button class="calc-btn" data-value="1">1</button>
+                        <button class="calc-btn" data-value="2">2</button>
+                        <button class="calc-btn" data-value="3">3</button>
+                        <button class="calc-btn operator" data-value="-">-</button>
+                        <button class="calc-btn" data-value="0">0</button>
+                        <button class="calc-btn" data-value=".">.</button>
+                        <button class="calc-btn equal" data-value="=">=</button>
+                        <button class="calc-btn operator" data-value="+">+</button>
+                        <button class="calc-btn clear" data-value="C">C</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Receipt Template (hidden) -->
+    <div id="receipt-template" class="receipt-template" style="display: none;">
+        <div class="receipt-header">
+            <h2>متجري</h2>
+            <p>فاتورة رقم: <span id="receipt-number"></span></p>
+            <p>التاريخ: <span id="receipt-date"></span></p>
+        </div>
+        <table class="receipt-items">
+            <thead>
+                <tr>
+                    <th>المنتج</th>
+                    <th>الكمية</th>
+                    <th>السعر</th>
+                    <th>الإجمالي</th>
+                </tr>
+            </thead>
+            <tbody id="receipt-items-body">
+                <!-- Items will be added here -->
+            </tbody>
+        </table>
+        <div class="receipt-totals">
+            <p>إجمالي السلع: <span id="receipt-subtotal"></span></p>
+            <p>الضريبة: <span id="receipt-tax"></span></p>
+            <p>الخصم: <span id="receipt-discount"></span></p>
+            <p>المجموع النهائي: <span id="receipt-total"></span></p>
+        </div>
+        <div class="receipt-footer">
+            <p>شكراً لزيارتكم</p>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="payment-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>تأكيد الدفع</h3>
+            <p>المجموع: <span id="confirm-total"></span></p>
+            <p>مبلغ الدفع: <span id="confirm-payment"></span></p>
+            <p>الباقي: <span id="confirm-change"></span></p>
+            <button id="confirm-pay-btn">تأكيد</button>
+            <button id="cancel-pay-btn">إلغاء</button>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>
